@@ -1,5 +1,109 @@
 import { useState, useEffect, useRef } from "react";
-import WORDS from "./words";
+import {
+  animalsInArabic,
+  animeListEnglish,
+  famousHistoricalFigures,
+  foodsInArabic,
+  jobsInArabic,
+  objectsInArabic,
+  popularFootballPlayers,
+  popularTVShows,
+  popularVideoGames,
+  worldCountriesArabic,
+} from "./words";
+
+// ─── Import your arrays here ───────────────────────────────────────────────
+// import { worldCountriesArabic } from "./data/worldCountriesArabic";
+// import { foodsInArabic } from "./data/foodsInArabic";
+// ... etc
+//
+// Then replace the placeholder arrays below with your actual imported arrays.
+// Example:
+//   { id: "worldCountriesArabic", words: worldCountriesArabic, ... }
+// ───────────────────────────────────────────────────────────────────────────
+
+const CATEGORY_DEFS = [
+  {
+    id: "worldCountriesArabic",
+    label: "دول العالم",
+    labelEn: "World Countries",
+    emoji: "🌍",
+    color: "#4D96FF",
+    words: worldCountriesArabic, // ← replace with: worldCountriesArabic
+  },
+  {
+    id: "foodsInArabic",
+    label: "الأطعمة",
+    labelEn: "Foods",
+    emoji: "🍕",
+    color: "#FF922B",
+    words: foodsInArabic, // ← replace with: foodsInArabic
+  },
+  {
+    id: "objectsInArabic",
+    label: "الأشياء",
+    labelEn: "Objects",
+    emoji: "📦",
+    color: "#FFD93D",
+    words: objectsInArabic, // ← replace with: objectsInArabic
+  },
+  {
+    id: "animalsInArabic",
+    label: "الحيوانات",
+    labelEn: "Animals",
+    emoji: "🐾",
+    color: "#6BCB77",
+    words: animalsInArabic, // ← replace with: animalsInArabic
+  },
+  {
+    id: "jobsInArabic",
+    label: "المهن",
+    labelEn: "Jobs",
+    emoji: "💼",
+    color: "#20C997",
+    words: jobsInArabic, // ← replace with: jobsInArabic
+  },
+  {
+    id: "animeListEnglish",
+    label: "Anime",
+    labelEn: "Anime",
+    emoji: "⚡",
+    color: "#F06595",
+    words: animeListEnglish, // ← replace with: animeListEnglish
+  },
+  {
+    id: "popularFootballPlayers",
+    label: "Football Players",
+    labelEn: "Football Players",
+    emoji: "⚽",
+    color: "#74C0FC",
+    words: popularFootballPlayers, // ← replace with: popularFootballPlayers
+  },
+  {
+    id: "famousHistoricalFigures",
+    label: "Historical Figures",
+    labelEn: "Historical Figures",
+    emoji: "🏛️",
+    color: "#A9E34B",
+    words: famousHistoricalFigures, // ← replace with: famousHistoricalFigures
+  },
+  {
+    id: "popularVideoGames",
+    label: "Video Games",
+    labelEn: "Video Games",
+    emoji: "🎮",
+    color: "#CC5DE8",
+    words: popularVideoGames, // ← replace with: popularVideoGames
+  },
+  {
+    id: "popularTVShows",
+    label: "TV Shows",
+    labelEn: "TV Shows",
+    emoji: "📺",
+    color: "#FF6B6B",
+    words: popularTVShows, // ← replace with: popularTVShows
+  },
+];
 
 const COLORS = [
   "#FF6B6B",
@@ -14,15 +118,64 @@ const COLORS = [
   "#A9E34B",
 ];
 
-function getWord() {
-  return WORDS[Math.floor(Math.random() * WORDS.length)];
+function getWordFromCategories(selectedIds) {
+  const pool = [];
+  for (const id of selectedIds) {
+    const cat = CATEGORY_DEFS.find((c) => c.id === id);
+    if (cat && cat.words.length > 0) pool.push(...cat.words);
+  }
+  // fallback demo words if arrays are empty (remove once you plug in real data)
+  // if (pool.length === 0) {
+  //   const demos = {
+  //     worldCountriesArabic: ["مصر", "فرنسا", "اليابان", "البرازيل", "كندا"],
+  //     foodsInArabic: ["بيتزا", "برغر", "كباب", "سوشي", "فلافل"],
+  //     objectsInArabic: ["كرسي", "مكتب", "هاتف", "مصباح", "ساعة"],
+  //     animalsInArabic: ["أسد", "فيل", "زرافة", "دلفين", "ببغاء"],
+  //     jobsInArabic: ["طبيب", "مهندس", "معلم", "طاهي", "محامي"],
+  //     animeListEnglish: [
+  //       "Naruto",
+  //       "One Piece",
+  //       "Attack on Titan",
+  //       "Dragon Ball",
+  //       "Death Note",
+  //     ],
+  //     popularFootballPlayers: [
+  //       "Ronaldo",
+  //       "Messi",
+  //       "Neymar",
+  //       "Mbappé",
+  //       "Haaland",
+  //     ],
+  //     famousHistoricalFigures: [
+  //       "Cleopatra",
+  //       "Napoleon",
+  //       "Einstein",
+  //       "Da Vinci",
+  //       "Gandhi",
+  //     ],
+  //     popularVideoGames: ["Minecraft", "Fortnite", "GTA V", "FIFA", "Valorant"],
+  //     popularTVShows: [
+  //       "Breaking Bad",
+  //       "Friends",
+  //       "Game of Thrones",
+  //       "Stranger Things",
+  //       "The Office",
+  //     ],
+  //   };
+  //   for (const id of selectedIds) {
+  //     if (demos[id]) pool.push(...demos[id]);
+  //   }
+  // }
+  if (pool.length === 0) return "???";
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export default function App() {
-  const [screen, setScreen] = useState("setup");
+  const [screen, setScreen] = useState("setup"); // setup | categories | reveal | starter | game
   const [players, setPlayers] = useState(["Player 1", "Player 2", "Player 3"]);
   const [editingIdx, setEditingIdx] = useState(null);
   const [imposters, setImposters] = useState(1);
+  const [selectedCats, setSelectedCats] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [revealIdx, setRevealIdx] = useState(0);
   const [showRole, setShowRole] = useState(false);
@@ -50,8 +203,18 @@ export default function App() {
     setPlayers(next);
   };
 
-  const startGame = () => {
-    const word = getWord();
+  const toggleCat = (id) => {
+    setSelectedCats((prev) =>
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
+    );
+  };
+
+  const selectAll = () => setSelectedCats(CATEGORY_DEFS.map((c) => c.id));
+  const clearAll = () => setSelectedCats([]);
+
+  const proceedToGame = () => {
+    if (selectedCats.length === 0) return;
+    const word = getWordFromCategories(selectedCats);
     const indices = [...Array(players.length).keys()];
     const shuffled = [...indices].sort(() => Math.random() - 0.5);
     const imposterIndices = new Set(shuffled.slice(0, imposters));
@@ -88,18 +251,15 @@ export default function App() {
     setIsSpinning(true);
     setSpunOnce(true);
     setStarterIdx(null);
-
     const finalIdx = Math.floor(Math.random() * assignments.length);
     let count = 0;
     const totalSpins = 22 + Math.floor(Math.random() * 8);
 
     const spin = () => {
-      const currentIdx = count % assignments.length;
-      setSpinDisplay(currentIdx);
+      setSpinDisplay(count % assignments.length);
       count++;
       const progress = count / totalSpins;
       const delay = progress < 0.5 ? 70 : 70 + ((progress - 0.5) / 0.5) * 350;
-
       if (count < totalSpins) {
         spinRef.current = setTimeout(spin, delay);
       } else {
@@ -108,7 +268,6 @@ export default function App() {
         setIsSpinning(false);
       }
     };
-
     spinRef.current = setTimeout(spin, 70);
   };
 
@@ -117,35 +276,35 @@ export default function App() {
   const maxImposters = Math.max(1, players.length - 1);
 
   return (
-    <div style={styles.root}>
-      <div style={styles.bg} />
-      <div style={styles.container}>
+    <div style={s.root}>
+      <div style={s.bg} />
+      <div style={s.container}>
         {/* ── SETUP ── */}
         {screen === "setup" && (
-          <div style={styles.card}>
-            <div style={styles.titleRow}>
-              <span style={styles.emoji}>🕵️</span>
-              <h1 style={styles.title}>
+          <div style={s.card}>
+            <div style={s.titleRow}>
+              <span style={s.emoji}>🕵️</span>
+              <h1 style={s.title}>
                 Guess the
                 <br />
-                <span style={styles.titleAccent}>Imposter</span>
+                <span style={s.titleAccent}>Imposter</span>
               </h1>
             </div>
 
-            <section style={styles.section}>
-              <label style={styles.label}>PLAYERS</label>
-              <div style={styles.playerList}>
+            <section style={s.section}>
+              <label style={s.label}>PLAYERS</label>
+              <div style={s.playerList}>
                 {players.map((p, i) => (
                   <div
                     key={i}
                     style={{
-                      ...styles.playerRow,
+                      ...s.playerRow,
                       borderLeft: `4px solid ${COLORS[i % COLORS.length]}`,
                     }}
                   >
                     <span
                       style={{
-                        ...styles.playerDot,
+                        ...s.playerDot,
                         background: COLORS[i % COLORS.length],
                       }}
                     >
@@ -153,7 +312,7 @@ export default function App() {
                     </span>
                     {editingIdx === i ? (
                       <input
-                        style={styles.nameInput}
+                        style={s.nameInput}
                         value={p}
                         autoFocus
                         onChange={(e) => updateName(i, e.target.value)}
@@ -165,45 +324,39 @@ export default function App() {
                       />
                     ) : (
                       <span
-                        style={styles.playerName}
+                        style={s.playerName}
                         onClick={() => setEditingIdx(i)}
                       >
-                        {p} <span style={styles.editHint}>✏️</span>
+                        {p} <span style={s.editHint}>✏️</span>
                       </span>
                     )}
-                    <button
-                      style={styles.removeBtn}
-                      onClick={() => removePlayer(i)}
-                    >
+                    <button style={s.removeBtn} onClick={() => removePlayer(i)}>
                       ✕
                     </button>
                   </div>
                 ))}
               </div>
               {players.length < 10 && (
-                <button style={styles.addBtn} onClick={addPlayer}>
-                  <span style={styles.addIcon}>+</span> Add Player
+                <button style={s.addBtn} onClick={addPlayer}>
+                  <span style={s.addIcon}>+</span> Add Player
                 </button>
               )}
             </section>
 
-            <section style={styles.section}>
-              <label style={styles.label}>IMPOSTERS</label>
-              <div style={styles.counter}>
+            <section style={s.section}>
+              <label style={s.label}>IMPOSTERS</label>
+              <div style={s.counter}>
                 <button
-                  style={{
-                    ...styles.countBtn,
-                    opacity: imposters <= 1 ? 0.3 : 1,
-                  }}
+                  style={{ ...s.countBtn, opacity: imposters <= 1 ? 0.3 : 1 }}
                   onClick={() => setImposters(Math.max(1, imposters - 1))}
                   disabled={imposters <= 1}
                 >
                   −
                 </button>
-                <span style={styles.countNum}>{imposters}</span>
+                <span style={s.countNum}>{imposters}</span>
                 <button
                   style={{
-                    ...styles.countBtn,
+                    ...s.countBtn,
                     opacity: imposters >= maxImposters ? 0.3 : 1,
                   }}
                   onClick={() =>
@@ -216,7 +369,85 @@ export default function App() {
               </div>
             </section>
 
-            <button style={styles.startBtn} onClick={startGame}>
+            <button style={s.startBtn} onClick={() => setScreen("categories")}>
+              CHOOSE CATEGORY 🗂️
+            </button>
+          </div>
+        )}
+
+        {/* ── CATEGORY SELECTION ── */}
+        {screen === "categories" && (
+          <div style={s.card}>
+            <button style={s.backBtn} onClick={() => setScreen("setup")}>
+              ← Back
+            </button>
+            <h2 style={s.catHeading}>Choose Categories</h2>
+            <p style={s.catSub}>
+              Select one or more — words will be mixed together
+            </p>
+
+            {/* Select all / Clear */}
+            <div style={s.catTopRow}>
+              <button style={s.selectAllBtn} onClick={selectAll}>
+                Select All
+              </button>
+              <button style={s.clearAllBtn} onClick={clearAll}>
+                Clear
+              </button>
+              <span style={s.selectedCount}>
+                {selectedCats.length > 0
+                  ? `${selectedCats.length} selected`
+                  : "None selected"}
+              </span>
+            </div>
+
+            {/* Category grid */}
+            <div style={s.catGrid}>
+              {CATEGORY_DEFS.map((cat) => {
+                const active = selectedCats.includes(cat.id);
+                return (
+                  <button
+                    key={cat.id}
+                    style={{
+                      ...s.catCard,
+                      borderColor: active ? cat.color : "rgba(255,255,255,0.1)",
+                      background: active
+                        ? `${cat.color}22`
+                        : "rgba(255,255,255,0.04)",
+                      transform: active ? "scale(1.03)" : "scale(1)",
+                      boxShadow: active ? `0 0 16px ${cat.color}44` : "none",
+                    }}
+                    onClick={() => toggleCat(cat.id)}
+                  >
+                    {active && (
+                      <span style={{ ...s.catCheck, background: cat.color }}>
+                        ✓
+                      </span>
+                    )}
+                    <span style={s.catEmoji}>{cat.emoji}</span>
+                    <span
+                      style={{
+                        ...s.catLabel,
+                        color: active ? cat.color : "#fff",
+                      }}
+                    >
+                      {cat.label}
+                    </span>
+                    <span style={s.catLabelEn}>{cat.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              style={{
+                ...s.startBtn,
+                opacity: selectedCats.length === 0 ? 0.4 : 1,
+                cursor: selectedCats.length === 0 ? "not-allowed" : "pointer",
+              }}
+              onClick={proceedToGame}
+              disabled={selectedCats.length === 0}
+            >
               START GAME 🚀
             </button>
           </div>
@@ -224,55 +455,48 @@ export default function App() {
 
         {/* ── REVEAL ── */}
         {screen === "reveal" && (
-          <div style={styles.card}>
-            <h2 style={styles.revealTitle}>Pass to</h2>
+          <div style={s.card}>
+            <h2 style={s.revealTitle}>Pass to</h2>
             <div
-              style={{
-                ...styles.revealName,
-                color: assignments[revealIdx]?.color,
-              }}
+              style={{ ...s.revealName, color: assignments[revealIdx]?.color }}
             >
               {assignments[revealIdx]?.name}
             </div>
-
             {!showRole ? (
-              <button style={styles.revealBtn} onClick={nextReveal}>
+              <button style={s.revealBtn} onClick={nextReveal}>
                 👁 Reveal My Role
               </button>
             ) : (
-              <div style={styles.roleBox}>
-                <div style={styles.roleBadge}>
+              <div style={s.roleBox}>
+                <div style={s.roleBadge}>
                   {assignments[revealIdx]?.isImposter
                     ? "🔴 IMPOSTER"
                     : "🟢 CREWMATE"}
                 </div>
                 {!assignments[revealIdx]?.isImposter && (
-                  <div style={styles.wordBox}>
-                    <span style={styles.wordLabel}>Your word:</span>
-                    <span style={styles.wordValue}>
+                  <div style={s.wordBox}>
+                    <span style={s.wordLabel}>Your word:</span>
+                    <span style={s.wordValue}>
                       {assignments[revealIdx]?.word}
                     </span>
                   </div>
                 )}
                 {assignments[revealIdx]?.isImposter && (
-                  <p style={styles.imposterHint}>
-                    Blend in. Don't get caught! 🎭
-                  </p>
+                  <p style={s.imposterHint}>Blend in. Don't get caught! 🎭</p>
                 )}
-                <button style={styles.nextBtn} onClick={nextReveal}>
+                <button style={s.nextBtn} onClick={nextReveal}>
                   {revealIdx + 1 >= assignments.length
                     ? "Pick Who Goes First 🎲"
                     : "Next Player →"}
                 </button>
               </div>
             )}
-
-            <div style={styles.dots}>
+            <div style={s.dots}>
               {assignments.map((_, i) => (
                 <span
                   key={i}
                   style={{
-                    ...styles.dot,
+                    ...s.dot,
                     background:
                       i < revealIdx
                         ? "#6BCB77"
@@ -288,58 +512,52 @@ export default function App() {
 
         {/* ── STARTER PICKER ── */}
         {screen === "starter" && (
-          <div style={styles.card}>
-            <h2 style={styles.starterHeading}>Who Goes First?</h2>
-            <p style={styles.starterSub}>
+          <div style={s.card}>
+            <h2 style={s.starterHeading}>Who Goes First?</h2>
+            <p style={s.starterSub}>
               Spin to randomly pick the starting player
             </p>
-
-            {/* Slot machine display */}
             <div
               style={{
-                ...styles.slotBox,
+                ...s.slotBox,
                 borderColor:
                   spinDisplay !== null
                     ? assignments[spinDisplay]?.color
                     : "rgba(255,255,255,0.15)",
                 boxShadow:
                   starterIdx !== null
-                    ? `0 0 40px ${assignments[starterIdx]?.color}55, 0 0 80px ${assignments[starterIdx]?.color}22`
+                    ? `0 0 40px ${assignments[starterIdx]?.color}55`
                     : "none",
                 transition: "box-shadow 0.4s, border-color 0.15s",
               }}
             >
               {spinDisplay === null ? (
-                <span style={styles.slotPlaceholder}>?</span>
+                <span style={s.slotPlaceholder}>?</span>
               ) : (
                 <>
-                  <span style={styles.slotEmoji}>
-                    {isSpinning ? "🎰" : "🎉"}
-                  </span>
+                  <span style={s.slotEmoji}>{isSpinning ? "🎰" : "🎉"}</span>
                   <span
                     style={{
-                      ...styles.slotName,
+                      ...s.slotName,
                       color: assignments[spinDisplay]?.color,
                       transform: isSpinning ? "scale(0.92)" : "scale(1)",
-                      transition: "transform 0.08s, color 0.1s",
+                      transition: "transform 0.08s",
                     }}
                   >
                     {assignments[spinDisplay]?.name}
                   </span>
                   {!isSpinning && starterIdx !== null && (
-                    <span style={styles.slotStarts}>starts first! 🎤</span>
+                    <span style={s.slotStarts}>starts first! 🎤</span>
                   )}
                 </>
               )}
             </div>
-
-            {/* Player bubbles showing who could be picked */}
-            <div style={styles.starterBubbles}>
+            <div style={s.starterBubbles}>
               {assignments.map((a, i) => (
                 <div
                   key={i}
                   style={{
-                    ...styles.bubble,
+                    ...s.bubble,
                     borderColor: a.color,
                     background:
                       spinDisplay === i
@@ -353,15 +571,14 @@ export default function App() {
                     transition: "all 0.12s",
                   }}
                 >
-                  <span style={{ ...styles.bubbleDot, background: a.color }} />
-                  <span style={styles.bubbleName}>{a.name}</span>
+                  <span style={{ ...s.bubbleDot, background: a.color }} />
+                  <span style={s.bubbleName}>{a.name}</span>
                 </div>
               ))}
             </div>
-
             <button
               style={{
-                ...styles.spinBtn,
+                ...s.spinBtn,
                 opacity: isSpinning ? 0.55 : 1,
                 cursor: isSpinning ? "not-allowed" : "pointer",
               }}
@@ -374,12 +591,8 @@ export default function App() {
                   ? "🎲 Spin Again"
                   : "🎲 Spin!"}
             </button>
-
             {starterIdx !== null && !isSpinning && (
-              <button
-                style={styles.continueBtn}
-                onClick={() => setScreen("game")}
-              >
+              <button style={s.continueBtn} onClick={() => setScreen("game")}>
                 Let's Play! ▶
               </button>
             )}
@@ -388,26 +601,25 @@ export default function App() {
 
         {/* ── GAME ── */}
         {screen === "game" && (
-          <div style={styles.card}>
-            <h2 style={styles.gameTitle}>🕵️ Game On!</h2>
-            <p style={styles.gameHint}>
+          <div style={s.card}>
+            <h2 style={s.gameTitle}>🕵️ Game On!</h2>
+            <p style={s.gameHint}>
               Discuss, debate, and vote out the imposter!
             </p>
-
             {starterIdx !== null && (
               <div
                 style={{
-                  ...styles.starterBanner,
+                  ...s.starterBanner,
                   borderColor: assignments[starterIdx]?.color,
                   background: `${assignments[starterIdx]?.color}18`,
                 }}
               >
-                <span style={styles.starterBannerEmoji}>🎤</span>
+                <span style={s.starterBannerEmoji}>🎤</span>
                 <div>
-                  <span style={styles.starterBannerLabel}>STARTING PLAYER</span>
+                  <span style={s.starterBannerLabel}>STARTING PLAYER</span>
                   <span
                     style={{
-                      ...styles.starterBannerName,
+                      ...s.starterBannerName,
                       color: assignments[starterIdx]?.color,
                     }}
                   >
@@ -416,13 +628,12 @@ export default function App() {
                 </div>
               </div>
             )}
-
-            <div style={styles.playerGrid}>
+            <div style={s.playerGrid}>
               {assignments.map((a, i) => (
                 <div
                   key={i}
                   style={{
-                    ...styles.gamePlayer,
+                    ...s.gamePlayer,
                     borderColor: a.color,
                     background:
                       starterIdx === i
@@ -430,18 +641,15 @@ export default function App() {
                         : "rgba(255,255,255,0.06)",
                   }}
                 >
-                  <span
-                    style={{ ...styles.gamePlayerDot, background: a.color }}
-                  >
+                  <span style={{ ...s.gamePlayerDot, background: a.color }}>
                     {i + 1}
                   </span>
-                  <span style={styles.gamePlayerName}>{a.name}</span>
+                  <span style={s.gamePlayerName}>{a.name}</span>
                   {starterIdx === i && <span style={{ fontSize: 13 }}>🎤</span>}
                 </div>
               ))}
             </div>
-
-            <button style={styles.startBtn} onClick={() => setScreen("setup")}>
+            <button style={s.startBtn} onClick={() => setScreen("setup")}>
               🔄 New Game
             </button>
           </div>
@@ -451,18 +659,17 @@ export default function App() {
   );
 }
 
-const styles = {
+const s = {
   root: {
     minHeight: "100vh",
     display: "flex",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
     fontFamily: "'Trebuchet MS', 'Segoe UI', sans-serif",
     background: "#0a0a0f",
     padding: "16px",
     boxSizing: "border-box",
     position: "relative",
-    overflow: "hidden",
   },
   bg: {
     position: "fixed",
@@ -471,12 +678,19 @@ const styles = {
       "radial-gradient(ellipse at 20% 50%, #1a0533 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, #001a33 0%, transparent 60%)",
     zIndex: 0,
   },
-  container: { width: "100%", maxWidth: 420, position: "relative", zIndex: 1 },
+  container: {
+    width: "100%",
+    maxWidth: 420,
+    position: "relative",
+    zIndex: 1,
+    paddingTop: 16,
+    paddingBottom: 32,
+  },
   card: {
     background: "rgba(255,255,255,0.04)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 24,
-    padding: "28px 24px",
+    padding: "24px 20px",
     backdropFilter: "blur(20px)",
     boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
   },
@@ -484,7 +698,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: 12,
-    marginBottom: 28,
+    marginBottom: 24,
   },
   emoji: { fontSize: 40 },
   title: {
@@ -493,10 +707,9 @@ const styles = {
     fontWeight: 900,
     color: "#fff",
     lineHeight: 1.2,
-    letterSpacing: "-0.5px",
   },
   titleAccent: { color: "#FF6B6B", fontStyle: "italic" },
-  section: { marginBottom: 24 },
+  section: { marginBottom: 20 },
   label: {
     fontSize: 11,
     fontWeight: 700,
@@ -552,7 +765,6 @@ const styles = {
     fontSize: 16,
     cursor: "pointer",
     padding: 4,
-    lineHeight: 1,
   },
   addBtn: {
     marginTop: 10,
@@ -613,7 +825,102 @@ const styles = {
     letterSpacing: 1,
     cursor: "pointer",
     boxShadow: "0 8px 24px rgba(255,107,107,0.4)",
+    transition: "opacity 0.2s",
   },
+
+  // Categories
+  backBtn: {
+    background: "none",
+    border: "none",
+    color: "rgba(255,255,255,0.5)",
+    fontSize: 14,
+    fontWeight: 600,
+    cursor: "pointer",
+    padding: "0 0 12px",
+    display: "block",
+  },
+  catHeading: {
+    color: "#fff",
+    fontSize: 24,
+    fontWeight: 900,
+    margin: "0 0 4px",
+  },
+  catSub: { color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "0 0 16px" },
+  catTopRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 16,
+  },
+  selectAllBtn: {
+    background: "rgba(255,255,255,0.1)",
+    border: "1px solid rgba(255,255,255,0.2)",
+    borderRadius: 8,
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: 700,
+    padding: "6px 12px",
+    cursor: "pointer",
+  },
+  clearAllBtn: {
+    background: "rgba(255,80,80,0.12)",
+    border: "1px solid rgba(255,80,80,0.3)",
+    borderRadius: 8,
+    color: "#FF6B6B",
+    fontSize: 12,
+    fontWeight: 700,
+    padding: "6px 12px",
+    cursor: "pointer",
+  },
+  selectedCount: {
+    marginLeft: "auto",
+    color: "rgba(255,255,255,0.4)",
+    fontSize: 12,
+    fontWeight: 600,
+  },
+  catGrid: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 10,
+    marginBottom: 20,
+  },
+  catCard: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    border: "1.5px solid",
+    borderRadius: 16,
+    padding: "16px 8px",
+    cursor: "pointer",
+    transition: "all 0.18s",
+    textAlign: "center",
+  },
+  catCheck: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 18,
+    height: 18,
+    borderRadius: "50%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 10,
+    fontWeight: 900,
+    color: "#000",
+  },
+  catEmoji: { fontSize: 28, marginBottom: 2 },
+  catLabel: { fontSize: 15, fontWeight: 800, lineHeight: 1.2 },
+  catLabelEn: {
+    fontSize: 10,
+    color: "rgba(255,255,255,0.35)",
+    fontWeight: 500,
+  },
+
+  // Reveal
   revealTitle: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 14,
@@ -693,7 +1000,7 @@ const styles = {
     transition: "background 0.3s",
   },
 
-  // Starter picker
+  // Starter
   starterHeading: {
     color: "#fff",
     fontSize: 26,
@@ -705,7 +1012,7 @@ const styles = {
     color: "rgba(255,255,255,0.4)",
     textAlign: "center",
     fontSize: 13,
-    margin: "0 0 24px",
+    margin: "0 0 20px",
   },
   slotBox: {
     border: "2px solid",
@@ -780,6 +1087,8 @@ const styles = {
     cursor: "pointer",
     boxShadow: "0 6px 20px rgba(107,203,119,0.3)",
   },
+
+  // Game
   gameTitle: {
     color: "#fff",
     fontSize: 28,
